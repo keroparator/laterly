@@ -15,6 +15,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -43,6 +44,8 @@ class MainActivity : AppCompatActivity() {
             val scope = rememberCoroutineScope()
             // Dil değişince etkinlik yeniden oluşur; ekran bilgisi korunur.
             var showSettings by rememberSaveable { mutableStateOf(false) }
+            // Seçilen dil telefonun diliyle aynıysa etkinlik yeniden oluşmaz; işaret yine de güncellensin.
+            var language by remember { mutableStateOf(container.settings.language()) }
 
             LaterlyTheme(themeMode) {
                 BackHandler(enabled = showSettings) { showSettings = false }
@@ -63,9 +66,12 @@ class MainActivity : AppCompatActivity() {
                     if (settings) {
                         SettingsScreen(
                             themeMode = themeMode,
-                            language = container.settings.language(),
+                            language = language,
                             onThemeChange = { scope.launch { container.settings.setThemeMode(it) } },
-                            onLanguageChange = { container.settings.setLanguage(it) },
+                            onLanguageChange = {
+                                language = it
+                                container.settings.setLanguage(it)
+                            },
                             onBack = { showSettings = false },
                         )
                     } else {

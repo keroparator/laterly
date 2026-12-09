@@ -29,6 +29,18 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.dataStore.edit { it[themeKey] = mode.name }
+        applyNightMode(mode)
+    }
+
+    /** Pencere arka planı ve sistem diyalogları da uygulama içi temaya uysun. */
+    fun applyNightMode(mode: ThemeMode) {
+        AppCompatDelegate.setDefaultNightMode(
+            when (mode) {
+                ThemeMode.SYSTEM -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                ThemeMode.LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
+                ThemeMode.DARK -> AppCompatDelegate.MODE_NIGHT_YES
+            }
+        )
     }
 
     /** Dil seçimi AppCompat tarafından saklanır (Android 13+ sistemde, altında autoStoreLocales). */

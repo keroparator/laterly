@@ -39,6 +39,8 @@ class ListViewModel(private val repo: ItemRepository) : ViewModel() {
     }
 
     fun add(text: String, onResult: (SaveResult) -> Unit) {
-        viewModelScope.launch { onResult(repo.save(text, null)) }
+        viewModelScope.launch {
+            onResult(runCatching { repo.save(text, null) }.getOrDefault(SaveResult.Empty))
+        }
     }
 }

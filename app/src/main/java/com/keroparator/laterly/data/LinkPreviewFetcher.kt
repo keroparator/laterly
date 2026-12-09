@@ -61,7 +61,12 @@ class LinkPreviewFetcher(private val client: OkHttpClient) {
 
     private fun fetchHtml(url: String): LinkPreview {
         client.newCall(request(url)).execute().use { res ->
-            if (!res.isSuccessful) throw IOException("HTTP ${res.code}")
+            if (!res.isSuccessful) {
+                // 408/429/5xx geçici: tekrar dene. Diğer 4xx (paywall, engel) kalıcı.
+                val temporary = res.code == 408 || res.code == 429 || res.code >= 500
+                if (temporary) throw IOException("HTTP ${res.code}")
+                throw IllegalStateException("HTTP ${res.code}")
+            }
             val finalUrl = res.request.url.toString()
             val body = res.body ?: throw IOException("Boş yanıt")
             val contentType = body.contentType()

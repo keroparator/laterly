@@ -4,6 +4,10 @@
 
     <!-- Yalnız başlık ve önizleme görseli çekmek için. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- WorkManager'ın ön plan servisi kullanılmıyor; gereksiz izin Play'de soru doğurur. -->
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
 
     <!-- Android 11+ paket görünürlüğü: linki açabilecek uygulamaları sorgulamak için. -->
     <queries>
@@ -53,6 +57,10 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
+
+        <service
+            android:name="androidx.work.impl.foreground.SystemForegroundService"
+            tools:node="remove" />
 
         <!-- Uygulama içi dil seçimini Android 12 ve altında saklar. -->
         <service

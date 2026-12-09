@@ -47,11 +47,7 @@ class ItemRepository(
             )
             return SaveResult.Saved(id)
         }
-        dao.findByUrl(url)?.let { existing ->
-            dao.bumpToTop(existing.id, now)
-            if (existing.previewState == PreviewState.FAILED) enqueuePreview(existing.id)
-            return SaveResult.MovedToTop(existing.id)
-        }
+        dao.findByUrl(url)?.let { return moveToTop(it, now) }
         val id = dao.insert(
             Item(
                 url = url,
@@ -65,8 +61,18 @@ class ItemRepository(
                 previewState = PreviewState.PENDING,
             )
         )
+        if (id == -1L) {
+            // Aynı bağlantı bu arada başka bir paylaşımla kaydedildi.
+            return dao.findByUrl(url)?.let { moveToTop(it, now) } ?: SaveResult.Empty
+        }
         enqueuePreview(id)
         return SaveResult.Saved(id)
+    }
+
+    private suspend fun moveToTop(existing: Item, now: Long): SaveResult {
+        dao.bumpToTop(existing.id, now)
+        if (existing.previewState != PreviewState.DONE) enqueuePreview(existing.id)
+        return SaveResult.MovedToTop(existing.id)
     }
 
     suspend fun setRead(id: Long, read: Boolean) =
@@ -74,7 +80,10 @@ class ItemRepository(
 
     suspend fun delete(item: Item) = dao.delete(item.id)
 
-    suspend fun restore(item: Item) = dao.restore(item)
+    suspend fun restore(item: Item) {
+        dao.restore(item)
+        if (item.previewState == PreviewState.PENDING) enqueuePreview(item.id)
+    }
 
     private fun enqueuePreview(id: Long) {
         val request = OneTimeWorkRequestBuilder<PreviewWorker>()

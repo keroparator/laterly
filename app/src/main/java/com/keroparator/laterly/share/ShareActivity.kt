@@ -73,7 +73,7 @@ class ShareActivity : AppCompatActivity() {
 
         val text = intent.takeIf { it.action == Intent.ACTION_SEND }
             ?.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString()
-        val subject = intent.getStringExtra(Intent.EXTRA_SUBJECT)
+        val subject = intent.getCharSequenceExtra(Intent.EXTRA_SUBJECT)?.toString()
 
         // Kayıt uygulama kapsamında: kullanıcı kartı erken kapatsa da tamamlanır.
         val result = CompletableDeferred<SaveResult>()
@@ -131,7 +131,7 @@ class ShareActivity : AppCompatActivity() {
 }
 
 @Composable
-private fun SavedCard(result: SaveResult?) {
+internal fun SavedCard(result: SaveResult?) {
     val colors = LocalLaterlyColors.current
     val (icon, tint, message) = when (result) {
         null -> Triple(null, colors.accent, stringResource(R.string.share_saved))

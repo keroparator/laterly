@@ -4,3 +4,6 @@
 -dontwarn org.conscrypt.**
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
+# Jsoup çoklu sürüm sınıfları (java.net.http) Android'da kullanılmaz.
+-dontwarn java.net.http.**
+-dontwarn org.jspecify.**

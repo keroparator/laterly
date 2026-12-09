@@ -7,6 +7,7 @@ import com.keroparator.laterly.LaterlyApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 class PreviewWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
 
@@ -19,6 +20,8 @@ class PreviewWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
         val preview = try {
             withContext(Dispatchers.IO) { container.previewFetcher.fetch(url) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
             if (runAttemptCount < MAX_ATTEMPTS) return Result.retry()
             markFailed(id)
@@ -28,23 +31,20 @@ class PreviewWorker(context: Context, params: WorkerParameters) : CoroutineWorke
             return Result.success()
         }
 
-        // Bu arada silinmiş ya da değişmiş olabilir; güncel halin üstüne yaz.
+        // Bu arada silinmiş olabilir; yalnız önizleme alanlarını yaz.
         val current = dao.get(id) ?: return Result.success()
-        dao.update(
-            current.copy(
-                title = preview.title ?: current.title,
-                siteName = preview.siteName ?: ContentTypes.hostOf(preview.finalUrl) ?: current.siteName,
-                imageUrl = preview.imageUrl ?: current.imageUrl,
-                type = ContentTypes.detect(preview.finalUrl, preview.ogType),
-                previewState = PreviewState.DONE,
-            )
+        dao.applyPreview(
+            id = id,
+            title = preview.title ?: current.title,
+            siteName = preview.siteName ?: ContentTypes.hostOf(preview.finalUrl) ?: current.siteName,
+            imageUrl = preview.imageUrl ?: current.imageUrl,
+            type = ContentTypes.detect(preview.finalUrl, preview.ogType),
         )
         return Result.success()
     }
 
     private suspend fun markFailed(id: Long) {
-        val dao = (applicationContext as LaterlyApp).container.database.items()
-        dao.get(id)?.let { dao.update(it.copy(previewState = PreviewState.FAILED)) }
+        (applicationContext as LaterlyApp).container.database.items().markPreviewFailed(id)
     }
 
     companion object {

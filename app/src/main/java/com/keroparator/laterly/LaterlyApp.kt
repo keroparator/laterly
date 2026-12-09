@@ -34,6 +34,7 @@ class LaterlyApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.settings.applyNightMode(container.settings.themeModeBlocking())
     }
 }
 

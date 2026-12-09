@@ -31,7 +31,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -60,6 +61,7 @@ import com.keroparator.laterly.ui.components.icon
 import com.keroparator.laterly.ui.components.label
 import com.keroparator.laterly.ui.components.relativeTime
 import com.keroparator.laterly.ui.theme.LocalLaterlyColors
+import kotlinx.coroutines.delay
 
 private val ThumbSize = 60.dp
 private val RowPadding = 14.dp
@@ -86,9 +88,15 @@ fun ItemRow(
     val toggle by rememberUpdatedState(onToggleRead)
     val delete by rememberUpdatedState(onDelete)
 
-    val dismissState = rememberSwipeToDismissBoxState(
-        positionalThreshold = { distance -> distance * 0.35f },
-    )
+    // Kaydedilmeyen durum: "Geri al" ile aynı kimlikle dönen satır temiz başlar.
+    val density = LocalDensity.current
+    val dismissState = remember {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            density = density,
+            positionalThreshold = { distance -> distance * 0.35f },
+        )
+    }
     // Eylemi yalnız kaydırma yerine oturduktan sonra uygula (sürükleme sırasında değil).
     LaunchedEffect(dismissState.currentValue) {
         when (dismissState.currentValue) {
@@ -100,6 +108,9 @@ fun ItemRow(
             SwipeToDismissBoxValue.EndToStart -> {
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
                 delete()
+                // Satır listeden kalkınca bu iş iptal olur; hızlı "Geri al"da satır yerine döner.
+                delay(700)
+                dismissState.snapTo(SwipeToDismissBoxValue.Settled)
             }
             SwipeToDismissBoxValue.Settled -> Unit
         }

@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.paparazzi)
 }
 
 // İmzalama bilgisi yalnız yerelde: keystore.properties (git'e girmez).
@@ -51,6 +52,8 @@ android {
 
     androidResources {
         generateLocaleConfig = true
+        // Kütüphane çevirileri sistem dil listesine 80 dil eklemesin: yalnız desteklediklerimiz.
+        localeFilters += listOf("en", "tr")
     }
 
     compileOptions {

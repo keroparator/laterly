@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,6 +54,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -71,10 +74,9 @@ fun ListScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    val colors = LocalLaterlyColors.current
     val scope = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val listState = rememberLazyListState()
 
     var showAdd by rememberSaveable { mutableStateOf(false) }
     var openNoteId by rememberSaveable { mutableStateOf<Long?>(null) }
@@ -109,7 +111,11 @@ fun ListScreen(
                 showMessage(openFailedMsg)
             }
         },
-        toggleRead = { viewModel.setRead(it, !it.isRead) },
+        toggleRead = {
+            // Üstteki satır bölüm değiştirince liste onun peşinden kaymasın; görünen yer sabit kalsın.
+            listState.requestScrollToItem(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
+            viewModel.setRead(it, !it.isRead)
+        },
         delete = ::deleteWithUndo,
         share = { context.shareItem(it) },
         copy = { item ->
@@ -119,50 +125,14 @@ fun ListScreen(
         },
     )
 
-    Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = colors.groupedBackground,
-        snackbarHost = { SnackbarHost(snackbar) },
-        topBar = {
-            LargeTopAppBar(
-                title = { Text(stringResource(R.string.app_name)) },
-                actions = {
-                    IconButton(onClick = { showAdd = true }) {
-                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add))
-                    }
-                    IconButton(onClick = onOpenSettings) {
-                        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.action_settings))
-                    }
-                },
-                colors = TopAppBarDefaults.largeTopAppBarColors(
-                    containerColor = colors.groupedBackground,
-                    scrolledContainerColor = colors.groupedBackground,
-                    actionIconContentColor = colors.accent,
-                ),
-                scrollBehavior = scrollBehavior,
-            )
-        },
-    ) { padding ->
-        when {
-            !state.loaded -> Box(Modifier.fillMaxSize().padding(padding))
-            state.queue.isEmpty() && state.done.isEmpty() ->
-                EmptyState(onAdd = { showAdd = true }, modifier = Modifier.padding(padding))
-            else -> {
-                val queueTitle = stringResource(R.string.section_queue)
-                val doneTitle = stringResource(R.string.section_done)
-                LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(
-                    top = padding.calculateTopPadding(),
-                    bottom = padding.calculateBottomPadding() + 32.dp,
-                ),
-            ) {
-                section("queue", queueTitle, state.queue, actions)
-                section("done", doneTitle, state.done, actions)
-            }
-            }
-        }
-    }
+    ListScaffold(
+        state = state,
+        actions = actions,
+        snackbar = snackbar,
+        listState = listState,
+        onAdd = { showAdd = true },
+        onOpenSettings = onOpenSettings,
+    )
 
     if (showAdd) {
         AddDialog(
@@ -188,7 +158,69 @@ fun ListScreen(
     }
 }
 
-private class ItemActions(
+
+/** Durumsuz liste ekranı; görüntü testleri bunu doğrudan çizer. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ListScaffold(
+    state: ListState,
+    actions: ItemActions,
+    snackbar: SnackbarHostState,
+    listState: LazyListState = rememberLazyListState(),
+    onAdd: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    val colors = LocalLaterlyColors.current
+    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    Scaffold(
+        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = colors.groupedBackground,
+        snackbarHost = { SnackbarHost(snackbar) },
+        topBar = {
+            LargeTopAppBar(
+                title = { Text(stringResource(R.string.app_name), fontWeight = FontWeight.Bold) },
+                actions = {
+                    IconButton(onClick = onAdd) {
+                        Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.action_add))
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Rounded.Settings, contentDescription = stringResource(R.string.action_settings))
+                    }
+                },
+                colors = TopAppBarDefaults.largeTopAppBarColors(
+                    containerColor = colors.groupedBackground,
+                    scrolledContainerColor = colors.groupedBackground,
+                    actionIconContentColor = colors.accent,
+                ),
+                scrollBehavior = scrollBehavior,
+            )
+        },
+    ) { padding ->
+        when {
+            !state.loaded -> Box(Modifier.fillMaxSize().padding(padding))
+            state.queue.isEmpty() && state.done.isEmpty() ->
+                EmptyState(onAdd = onAdd, modifier = Modifier.padding(padding))
+            else -> {
+                val queueTitle = stringResource(R.string.section_queue)
+                val doneTitle = stringResource(R.string.section_done)
+                LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(
+                    top = padding.calculateTopPadding(),
+                    bottom = padding.calculateBottomPadding() + 32.dp,
+                ),
+            ) {
+                section("queue", queueTitle, state.queue, actions)
+                section("done", doneTitle, state.done, actions)
+            }
+            }
+        }
+    }
+
+}
+
+internal class ItemActions(
     val open: (Item) -> Unit,
     val toggleRead: (Item) -> Unit,
     val delete: (Item) -> Unit,
