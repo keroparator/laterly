@@ -1,0 +1,26 @@
+# Yerel ajan talimatları ve notlar — GitHub'a gitmez
+AGENTS.md
+CLAUDE.md
+notes.md
+.claude/
+
+# Android / Gradle
+.gradle/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+*.idsig
+
+# İmzalama anahtarı — asla commit etme, ayrıca yedekle
+*.keystore
+*.jks
+
+# Sistem
+.DS_Store
+*.log
