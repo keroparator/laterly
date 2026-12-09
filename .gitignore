@@ -24,3 +24,9 @@ captures/
 # Sistem
 .DS_Store
 *.log
+
+# İmzalama bilgisi
+keystore.properties
+# Dağıtım çıktıları
+out/
+.kotlin/

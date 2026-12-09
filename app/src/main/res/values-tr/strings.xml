@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="section_queue">Sırada</string>
+    <string name="section_done">Okundu</string>
+    <string name="empty_title">Henüz bir şey yok</string>
+    <string name="empty_body">Herhangi bir uygulamada Paylaş\'a dokun ve Laterly\'yi seç. Burada görünecek.</string>
+    <string name="empty_add">Bağlantı ekle</string>
+
+    <string name="action_settings">Ayarlar</string>
+    <string name="action_add">Ekle</string>
+    <string name="action_back">Geri</string>
+    <string name="action_more">Diğer</string>
+    <string name="mark_read">Okundu olarak işaretle</string>
+    <string name="mark_unread">Okunmadı olarak işaretle</string>
+    <string name="delete">Sil</string>
+    <string name="share">Paylaş</string>
+    <string name="copy_link">Bağlantıyı kopyala</string>
+    <string name="copy_text">Metni kopyala</string>
+    <string name="deleted">Silindi</string>
+    <string name="undo">Geri al</string>
+    <string name="copied">Kopyalandı</string>
+    <string name="open_failed">Bunu açacak uygulama bulunamadı</string>
+    <string name="done_badge">Okundu</string>
+
+    <string name="type_text">Metin</string>
+    <string name="type_video">Video</string>
+    <string name="type_audio">Ses</string>
+    <string name="type_other">Diğer</string>
+    <string name="type_note">Not</string>
+
+    <string name="add_title">Laterly\'ye ekle</string>
+    <string name="add_hint">Bağlantı veya metin</string>
+    <string name="add_paste">Yapıştır</string>
+    <string name="add_save">Kaydet</string>
+    <string name="cancel">Vazgeç</string>
+
+    <string name="share_saved">Laterly\'ye kaydedildi</string>
+    <string name="share_moved">Zaten listendeydi, en üste taşındı</string>
+    <string name="share_empty">Kaydedilecek bir şey yok</string>
+
+    <string name="settings_title">Ayarlar</string>
+    <string name="section_appearance">Görünüm</string>
+    <string name="theme_system">Sistem</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="section_language">Dil</string>
+    <string name="lang_system">Sistem dili</string>
+    <string name="section_about">Hakkında</string>
+    <string name="about_version">Sürüm</string>
+    <string name="about_privacy">Kaydettiğin her şey yalnızca bu cihazda saklanır. Hesap yok, takip yok.</string>
+    <string name="source_code">Kaynak kod</string>
+    <string name="time_now">şimdi</string>
+    <string name="time_minutes">%d dk</string>
+    <string name="time_hours">%d sa</string>
+    <string name="time_days">%d g</string>
+    <string name="untitled">Başlıksız</string>
+    <string name="link_pending">Bilgiler alınıyor…</string>
+</resources>
