@@ -13,10 +13,15 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
+import com.keroparator.laterly.R
 import com.keroparator.laterly.data.ItemType
 import com.keroparator.laterly.data.ThemeMode
 
@@ -37,6 +42,9 @@ data class LaterlyColors(
     val note: Color,
     val swipeRead: Color,
     val swipeDelete: Color,
+    /** Buzlu cam barların rengi ve ince kenarı. */
+    val glass: Color,
+    val glassBorder: Color,
 ) {
     fun forType(type: ItemType) = when (type) {
         ItemType.TEXT -> text
@@ -62,6 +70,8 @@ private val Light = LaterlyColors(
     note = Color(0xFFFF9500),
     swipeRead = Color(0xFF34C759),
     swipeDelete = Color(0xFFFF3B30),
+    glass = Color(0xB8FFFFFF),
+    glassBorder = Color(0x14000000),
 )
 
 private val Dark = LaterlyColors(
@@ -79,6 +89,8 @@ private val Dark = LaterlyColors(
     note = Color(0xFFFF9F0A),
     swipeRead = Color(0xFF30D158),
     swipeDelete = Color(0xFFFF453A),
+    glass = Color(0xB81C1C1E),
+    glassBorder = Color(0x1FFFFFFF),
 )
 
 val LocalLaterlyColors = staticCompositionLocalOf { Light }
@@ -129,21 +141,37 @@ private fun scheme(c: LaterlyColors, dark: Boolean) = if (dark) {
     )
 }
 
-/** Apple'ın tip ölçeğine yakın, sistem fontuyla (Roboto). */
-private val LaterlyTypography = Typography().let { base ->
-    base.copy(
-        displaySmall = TextStyle(fontSize = 34.sp, lineHeight = 41.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.sp),
-        headlineSmall = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold),
-        titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold),
-        titleMedium = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
-        bodyLarge = TextStyle(fontSize = 17.sp, lineHeight = 22.sp),
-        bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 20.sp),
-        bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),
-        labelLarge = TextStyle(fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
-        labelMedium = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium),
-        labelSmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
-    )
-}
+/** Inter (değişken font): SF Pro'ya en yakın serbest lisanslı yazı tipi. */
+@OptIn(ExperimentalTextApi::class)
+private fun inter(weight: Int) = Font(
+    R.font.inter,
+    weight = FontWeight(weight),
+    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
+)
+
+val Inter = FontFamily(inter(400), inter(500), inter(600), inter(700), inter(800))
+
+private fun style(size: Int, line: Int, weight: FontWeight = FontWeight.Normal, tracking: Float = 0f) =
+    TextStyle(fontFamily = Inter, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight, letterSpacing = tracking.sp)
+
+/** Apple'ın tip ölçeği (Large Title 34, Body 17, Footnote 13), Inter ile. */
+private val LaterlyTypography = Typography(
+    displayLarge = style(40, 46, FontWeight.Bold, -0.9f),
+    displayMedium = style(36, 42, FontWeight.Bold, -0.8f),
+    displaySmall = style(34, 41, FontWeight.Bold, -0.7f),
+    headlineLarge = style(30, 36, FontWeight.Bold, -0.6f),
+    headlineMedium = style(28, 34, FontWeight.Bold, -0.5f),
+    headlineSmall = style(22, 28, FontWeight.Bold, -0.4f),
+    titleLarge = style(20, 25, FontWeight.SemiBold, -0.35f),
+    titleMedium = style(17, 22, FontWeight.SemiBold, -0.3f),
+    titleSmall = style(15, 20, FontWeight.SemiBold, -0.2f),
+    bodyLarge = style(17, 22, tracking = -0.3f),
+    bodyMedium = style(15, 20, tracking = -0.2f),
+    bodySmall = style(13, 18, tracking = -0.05f),
+    labelLarge = style(15, 20, FontWeight.Medium, -0.2f),
+    labelMedium = style(13, 18, FontWeight.Medium, -0.05f),
+    labelSmall = style(11, 13, FontWeight.Medium, 0.05f),
+)
 
 @Composable
 fun isDark(mode: ThemeMode): Boolean = when (mode) {

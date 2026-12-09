@@ -55,4 +55,37 @@
     <string name="time_days">%d g</string>
     <string name="untitled">Başlıksız</string>
     <string name="link_pending">Bilgiler alınıyor…</string>
+    <string name="greeting_morning">Günaydın</string>
+    <string name="greeting_afternoon">İyi öğlenler</string>
+    <string name="greeting_evening">İyi akşamlar</string>
+    <string name="greeting_night">İyi geceler</string>
+    <string name="tab_queue">Sırada</string>
+    <string name="tab_done">Okundu</string>
+    <string name="tab_search">Ara</string>
+    <plurals name="queue_count">
+        <item quantity="one">Sırada %d şey var</item>
+        <item quantity="other">Sırada %d şey var</item>
+    </plurals>
+    <plurals name="done_count">
+        <item quantity="one">%d şey okundu</item>
+        <item quantity="other">%d şey okundu</item>
+    </plurals>
+    <plurals name="count_text"><item quantity="one">%d metin</item><item quantity="other">%d metin</item></plurals>
+    <plurals name="count_video"><item quantity="one">%d video</item><item quantity="other">%d video</item></plurals>
+    <plurals name="count_audio"><item quantity="one">%d ses</item><item quantity="other">%d ses</item></plurals>
+    <plurals name="count_note"><item quantity="one">%d not</item><item quantity="other">%d not</item></plurals>
+    <plurals name="count_other"><item quantity="one">%d diğer</item><item quantity="other">%d diğer</item></plurals>
+    <string name="status_all_done">Hepsini bitirdin</string>
+    <string name="status_nothing">Henüz bir şey kaydetmedin</string>
+    <string name="all_done_title">Hepsini bitirdin</string>
+    <string name="all_done_body">Yeni bir şey kaydedince burada görünecek.</string>
+    <string name="done_empty_title">Henüz okunmuş bir şey yok</string>
+    <string name="done_empty_body">Bir şeyi bitirince sağa kaydır, buraya gelsin.</string>
+    <string name="search_hint">Başlık, site veya bağlantı</string>
+    <string name="search_empty">Sonuç yok</string>
+    <string name="search_prompt">Kaydettiğin her şeyde ara.</string>
+    <string name="clear">Temizle</string>
+    <string name="mark_read_short">Okundu</string>
+    <string name="mark_unread_short">Okunmadı</string>
+    <string name="open">Aç</string>
 </resources>

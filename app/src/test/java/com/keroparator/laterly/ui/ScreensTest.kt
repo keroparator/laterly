@@ -19,7 +19,9 @@ import com.keroparator.laterly.data.SaveResult
 import com.keroparator.laterly.data.ThemeMode
 import com.keroparator.laterly.share.SavedCard
 import com.keroparator.laterly.ui.list.ItemActions
-import com.keroparator.laterly.ui.list.ListScaffold
+import com.keroparator.laterly.ui.list.ContextMenuContent
+import com.keroparator.laterly.ui.list.HomeScaffold
+import com.keroparator.laterly.ui.list.HomeTab
 import com.keroparator.laterly.ui.list.ListState
 import com.keroparator.laterly.ui.settings.SettingsScreen
 import com.keroparator.laterly.ui.theme.LaterlyTheme
@@ -47,14 +49,17 @@ class ScreensTest(private val dark: Boolean, private val locale: String) {
         theme = "android:Theme.Material.Light.NoActionBar",
     )
 
+    // Sabit saat: 9 Aralık 2026 Çarşamba 19:30 → "İyi akşamlar"
+    private val fixedNow = java.time.ZonedDateTime.of(2026, 12, 9, 19, 30, 0, 0, java.time.ZoneId.systemDefault())
+        .toInstant().toEpochMilli()
+
     private val mode get() = if (dark) ThemeMode.DARK else ThemeMode.LIGHT
-    private val now = System.currentTimeMillis()
 
     private fun item(id: Long, title: String?, site: String?, type: ItemType, ageMin: Long, read: Boolean = false, text: String? = null) =
         Item(
             id = id, url = if (type == ItemType.NOTE) null else "https://example.com/$id", text = text,
             title = title, siteName = site, imageUrl = null, type = type,
-            createdAt = now - ageMin * 60_000, readAt = if (read) now - id * 1000 else null,
+            createdAt = fixedNow - ageMin * 60_000, readAt = if (read) fixedNow - id * 1000 else null,
             previewState = PreviewState.DONE,
         )
 
@@ -75,14 +80,34 @@ class ScreensTest(private val dark: Boolean, private val locale: String) {
     private val noActions = ItemActions({}, {}, {}, {}, {})
 
     @Composable
-    private fun Themed(content: @Composable () -> Unit) = LaterlyTheme(mode, content)
-
-    @Test fun list() = paparazzi.snapshot {
-        Themed { ListScaffold(sample, noActions, SnackbarHostState(), onAdd = {}, onOpenSettings = {}) }
+    private fun Themed(content: @Composable () -> Unit) = LaterlyTheme(mode) {
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+            content = content,
+        )
     }
 
-    @Test fun empty() = paparazzi.snapshot {
-        Themed { ListScaffold(ListState(loaded = true), noActions, SnackbarHostState(), onAdd = {}, onOpenSettings = {}) }
+
+    @Composable
+    private fun Home(state: ListState, tab: HomeTab, query: String = "") = HomeScaffold(
+        state = state, tab = tab, onTabChange = {}, actions = noActions, snackbar = SnackbarHostState(),
+        onAdd = {}, onOpenSettings = {}, now = fixedNow, initialQuery = query,
+    )
+
+    @Test fun list() = paparazzi.snapshot { Themed { Home(sample, HomeTab.QUEUE) } }
+
+    @Test fun done() = paparazzi.snapshot { Themed { Home(sample, HomeTab.DONE) } }
+
+    @Test fun search() = paparazzi.snapshot { Themed { Home(sample, HomeTab.SEARCH, query = "rust") } }
+
+    @Test fun empty() = paparazzi.snapshot { Themed { Home(ListState(loaded = true), HomeTab.QUEUE) } }
+
+    @Test fun contextMenu() = paparazzi.snapshot {
+        Themed {
+            Box(Modifier.fillMaxSize().background(Color(0xFF6E7B8B))) {
+                ContextMenuContent(sample.queue[1], {}, {}, {}, {}, {}, {})
+            }
+        }
     }
 
     @Test fun settings() = paparazzi.snapshot {

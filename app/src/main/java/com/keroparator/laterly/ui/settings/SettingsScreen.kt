@@ -23,9 +23,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -43,6 +40,7 @@ import com.keroparator.laterly.ui.components.GroupedCard
 import com.keroparator.laterly.ui.components.HairlineSeparator
 import com.keroparator.laterly.ui.components.SectionFooter
 import com.keroparator.laterly.ui.components.SectionHeader
+import com.keroparator.laterly.ui.components.SegmentedControl
 import com.keroparator.laterly.ui.theme.LocalLaterlyColors
 
 private const val SOURCE_URL = "https://github.com/keroparator/laterly"
@@ -95,19 +93,12 @@ fun SettingsScreen(
                     ThemeMode.LIGHT to R.string.theme_light,
                     ThemeMode.DARK to R.string.theme_dark,
                 )
-                SingleChoiceSegmentedButtonRow(
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(12.dp)
-                ) {
-                    modes.forEachIndexed { index, (mode, label) ->
-                        SegmentedButton(
-                            selected = themeMode == mode,
-                            onClick = { onThemeChange(mode) },
-                            shape = SegmentedButtonDefaults.itemShape(index, modes.size),
-                        ) { Text(stringResource(label)) }
-                    }
-                }
+                SegmentedControl(
+                    options = modes.map { stringResource(it.second) },
+                    selectedIndex = modes.indexOfFirst { it.first == themeMode },
+                    onSelect = { onThemeChange(modes[it].first) },
+                    modifier = Modifier.padding(12.dp),
+                )
             }
 
             // Dil: iOS tarzı onay işaretli liste.

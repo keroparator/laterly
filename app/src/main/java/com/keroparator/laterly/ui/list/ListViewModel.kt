@@ -22,7 +22,8 @@ class ListViewModel(private val repo: ItemRepository) : ViewModel() {
     val state: StateFlow<ListState> = repo.items
         .map { items ->
             val (done, queue) = items.partition { it.isRead }
-            ListState(loaded = true, queue = queue, done = done)
+            // Okundu sekmesinde en son okunan en üstte.
+            ListState(loaded = true, queue = queue, done = done.asReversed())
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ListState())
 
